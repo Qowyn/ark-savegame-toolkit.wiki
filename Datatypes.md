@@ -16,3 +16,11 @@ Strings start with a Int32 value which contains the length and multibyte informa
 A string is a multibyte string if the length is negative, otherwise it will be a (probably) US-ASCII string.  
 After the length field there are abs(length) of single byte characters or UTF-16 (2 byte) characters.  
 The last character is always the null character.
+
+## Bool
+
+Bool's are written as UInt32 values with 0 for false or 1 for true.
+
+## Name
+
+The Name type corresponds to the FName type from UE4. While not directly visible in .arktribe, .arkprofile and .ark version 5 files, this is actually a string and an index. This datatype is also the reason why version 6 .ark files cannot be converted back to version 5 files without additional context.
