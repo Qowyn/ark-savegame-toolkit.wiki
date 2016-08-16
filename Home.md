@@ -1,6 +1,7 @@
 Welcome to the ark-savegame-toolkit wiki!
 
 Topics:
+* [[Basics]]
 * [[Datatypes]]
 * [[Properties]]
 * [[Map Save Format 5 aka the new format|arkFormat5]]
