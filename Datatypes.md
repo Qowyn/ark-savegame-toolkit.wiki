@@ -71,3 +71,22 @@ Files with deduplication have a list of all possible nameValue values and store 
       return new Name(nameValue, nameIndex)
     end function
 
+## Object Reference
+
+Object Reference is normally stored as 2 values. The first is an Int32 which determines the type of reference. The second value depends on the first:
+- A value of 0 means an Int32 follows, which is an index into the Object list of the current file
+- A value of 1 means a Name follows
+
+In Version 5 of .ark files there seems to be a rare case of Object Reference without the first value. Those Object References are always of type 0.
+
+    function readObjectReference()
+      let referenceType = readInt32()
+      if referenceType == 0 then
+        let referenceValue = readInt32()
+      else if referenceType == 1 then
+        let referenceValue = readName()
+      end
+      return new ObjectReference(referenceType, referenceValue)
+    end function
+
+# Properties
