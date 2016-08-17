@@ -2,7 +2,7 @@
 
 The datatypes you will encounter are mostly the basic ones you may already know:
 
-* Int8, UInt8(?): 1 byte integer, either signed or unsigned
+* Int8, UInt8: 1 byte integer, either signed or unsigned
 * Int16, UInt16: 2 byte integer aka short, either signed or unsigned
 * Int32, UInt32: 4 byte integer aka int, either signed or unsigned
 * Int64, UInt64: 8 byte integer aka long, either signed or unsigned
@@ -18,6 +18,13 @@ Strings start with a Int32 value which contains the length and multibyte informa
 A string is a multibyte string if the length is negative, otherwise it will be a (probably) US-ASCII string.  
 After the length field there are abs(length) of single byte characters or UTF-16 (2 byte) characters.  
 The last character is always the null character.
+
+Fields
+* Int32 length - the absolute value of length is the length in characters, including null termination character
+* if length < 0
+    * Int16[abs(length)] value - the value of the string, encoded as 2 byte UTF-16 characters
+* else
+    * Int8[length] value - the value of the string, encoded as 1 byte ASCII characters
 
     function readString()
       let length = readInt32()
@@ -133,3 +140,117 @@ Fields
 * LocationData location - only written if hasLocation is true
 * Int32 propertiesOffset - points to the position where the properties are stored, exact meaning depends on file format
 * Int32 unkInt - unknown value, currently always 0
+
+# Embedded Data
+
+Seems to be only present in singleplayer saves.
+
+Fields
+* String path - the thing this data belongs to
+* Int32 partCount - count of parts to follow
+* for 1..partCount
+    * Int32 blobCount - how many blobs of data follow
+    * for 1..blobCount
+        * Int32 wordCount - how many 32 bit words are contained in this blob
+        * for 1..wordCount
+            * UInt32 data
+
+    function readEmbeddedData()
+      let path = readString()
+      let partCount = readInt32()
+      let parts = new Array(partCount)
+      for part in parts do
+        let blobCount = readInt32()
+        let blobs = new Array(blobCount)
+        for blob in blobs do
+          let wordCount = readInt32()
+          let words = new Array(wordCount)
+          for word in words do
+            word = readInt32()
+          end
+          blob = words
+        end for
+        part = blobs
+      end for
+      return new EmbeddedData(path, parts)
+    end function
+
+# Property
+
+Property is a very dynamic type. Their size can range from as low as 8 bytes to several kilobytes.
+
+Fields
+* Name name - the name of the property, the special value "None" causes the property to end here
+* if name <> "None"
+    * Name type - the type of the property
+    * Int32 dataSize - size in bytes of the property value
+    * Int32 index - some properties are indexed, this field determines which index is handled by this entry
+
+Everything that follows after the index field depends on the type or the property
+
+For the following definitions Fields refer to fields outside of the "value area" and Value refers to fields inside the "value area". In other words, things in Fields do not increase dataSize, thins in Value do increase dataSize.
+
+## Int8Property
+
+dataSize = 1
+
+Value
+* Int8 value
+
+## ByteProperty
+
+Contains either an UInt8 value or an Enum name and a reference to an Enum value
+
+dataSize = dynamic
+
+Fields
+* Name enumName
+
+Value
+* if enumName == "None"
+    * UInt8 value
+* else
+    * Name enumValue
+
+## Int16Property
+
+dataSize = 2
+
+Value
+* Int16 value
+
+## UInt16Property
+
+dataSize = 2
+
+Value
+* UInt16 value
+
+## IntProperty
+
+dataSize = 4
+
+Value
+* Int32 value
+
+## UInt32Property
+
+dataSize = 4
+
+Value
+* UInt32 value
+
+## Int64Property
+
+dataSize = 8
+
+Value
+* Int64 value
+
+## UInt64Property
+
+dataSize = 8
+
+Value
+* UInt64 value
+
