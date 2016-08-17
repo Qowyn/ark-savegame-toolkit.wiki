@@ -102,3 +102,34 @@ Pseudocode based on source from the UnrealEngine 4.12
       let d = readInt32()
       return new Guid(a, b, c, d)
     end function
+
+## Location Data
+
+A Vector followed by a Rotation
+
+    function readLocationData()
+      let x = readFloat()
+      let y = readFloat()
+      let z = readFloat()
+      let pitch = readFloat()
+      let yaw = readFloat()
+      let roll = readFloat()
+      return new LocationData(x, y, z, pitch, yaw, roll)
+    end function
+
+# Object
+
+The Object type corresponds to the UObject type from UE4 and represents an instance of an Actor or a Component.
+
+Fields
+* Guid structGuid - used to determine what data follows after the properties
+* Name className - the name of the class this object is an instance of
+* Bool item - true if this object is an item (which includes blueprints and engrams)
+* Int32 nameCount - count of names which follow
+* Name[] names - additional names for this object, in most cases 1 name if an actor and 2 names if its a component
+* Bool unkBool - Bool with a yet unknown purpose, related to unkIndex and InstancedFoliage actors
+* Int32 unkIndex - some index related to unkBool
+* Bool hasLocation - if true the next field is LocationData
+* LocationData location - only written if hasLocation is true
+* Int32 propertiesOffset - points to the position where the properties are stored, exact meaning depends on file format
+* Int32 unkInt - unknown value, currently always 0
