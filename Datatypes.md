@@ -27,14 +27,14 @@ Fields
     * Int8[length] value - the value of the string, encoded as 1 byte ASCII characters
 
     function readString()
-      let length = readInt32()
-      let isMultibyte = length < 0
-      if isMultibyte then
-        let value = readUTF16NullTerminated(abs(length))
-      else
-        let value = readASCIINullTerminated(length)
-      end if
-      return value
+        let length = readInt32()
+        let isMultibyte = length < 0
+        if isMultibyte then
+            let value = readUTF16NullTerminated(abs(length))
+        else
+            let value = readASCIINullTerminated(length)
+        end if
+        return value
     end function
 
 ## Bool
@@ -42,12 +42,12 @@ Fields
 Bool's are written as UInt32 values with 0 for false or 1 for true.
 
     function readBool()
-      let value = readInt32()
-      if value <> 0 then
-        return true
-      else
-        return false
-      end if
+        let value = readInt32()
+        if value <> 0 then
+            return true
+        else
+            return false
+        end if
     end function
 
 ## Name
@@ -57,25 +57,25 @@ The Name type corresponds to the FName type from UE4. It's composed of a string 
 Files without deduplication store it as a string with the index appended or without an index, depending on context
 
     function readName()
-      let string = readString()
-      let underscorePosition = lastIndexOf('_', string)
-      if isNumber(substring(string, underscorePosition)) then
-        let nameIndex = parseNumber(substring(string, underscorePosition))
-        let nameValue = substring(string, 0, underscorePosition)
-      else
-        let nameIndex = 0
-        let nameValue = string
-      end
-      return new Name(nameValue, nameIndex)
+        let string = readString()
+        let underscorePosition = lastIndexOf('_', string)
+        if isNumber(substring(string, underscorePosition)) then
+            let nameIndex = parseNumber(substring(string, underscorePosition))
+            let nameValue = substring(string, 0, underscorePosition)
+        else
+            let nameIndex = 0
+            let nameValue = string
+        end
+        return new Name(nameValue, nameIndex)
     end function
 
 Files with deduplication have a list of all possible nameValue values and store a "pointer"
 
     function readName()
-      let listIndex = readInt32() - 1 // 1 based index
-      let nameIndex = readInt32()
-      let nameValue = listOfNames[listIndex]
-      return new Name(nameValue, nameIndex)
+        let listIndex = readInt32() - 1 // 1 based index
+        let nameIndex = readInt32()
+        let nameValue = listOfNames[listIndex]
+        return new Name(nameValue, nameIndex)
     end function
 
 ## Object Reference
@@ -87,13 +87,13 @@ Object Reference is normally stored as 2 values. The first is an Int32 which det
 In Version 5 of .ark files there seems to be a rare case of Object Reference without the first value. Those Object References are always of type 0.
 
     function readObjectReference()
-      let referenceType = readInt32()
-      if referenceType == 0 then
-        let referenceValue = readInt32()
-      else if referenceType == 1 then
-        let referenceValue = readName()
-      end
-      return new ObjectReference(referenceType, referenceValue)
+        let referenceType = readInt32()
+        if referenceType == 0 then
+            let referenceValue = readInt32()
+        else if referenceType == 1 then
+            let referenceValue = readName()
+        end
+        return new ObjectReference(referenceType, referenceValue)
     end function
 
 ## Guid
@@ -103,11 +103,11 @@ A 16 byte or 128 bit long number, corresponds to the FGuid type from UE4. Object
 Pseudocode based on source from the UnrealEngine 4.12
 
     function readGuid()
-      let a = readInt32()
-      let b = readInt32()
-      let c = readInt32()
-      let d = readInt32()
-      return new Guid(a, b, c, d)
+        let a = readInt32()
+        let b = readInt32()
+        let c = readInt32()
+        let d = readInt32()
+        return new Guid(a, b, c, d)
     end function
 
 ## Location Data
@@ -115,13 +115,13 @@ Pseudocode based on source from the UnrealEngine 4.12
 A Vector followed by a Rotation
 
     function readLocationData()
-      let x = readFloat()
-      let y = readFloat()
-      let z = readFloat()
-      let pitch = readFloat()
-      let yaw = readFloat()
-      let roll = readFloat()
-      return new LocationData(x, y, z, pitch, yaw, roll)
+        let x = readFloat()
+        let y = readFloat()
+        let z = readFloat()
+        let pitch = readFloat()
+        let yaw = readFloat()
+        let roll = readFloat()
+        return new LocationData(x, y, z, pitch, yaw, roll)
     end function
 
 # Object
@@ -155,22 +155,24 @@ Fields
         * for 1..wordCount
             * UInt32 data
 
+Pseudocode for reading
+
     function readEmbeddedData()
-      let path = readString()
-      let partCount = readInt32()
-      let parts = new Array(partCount)
-      for part in parts do
-        let blobCount = readInt32()
-        let blobs = new Array(blobCount)
-        for blob in blobs do
-          let wordCount = readInt32()
-          let words = new Array(wordCount)
-          for word in words do
-            word = readInt32()
-          end
-          blob = words
+        let path = readString()
+        let partCount = readInt32()
+        let parts = new Array(partCount)
+        for part in parts do
+            let blobCount = readInt32()
+            let blobs = new Array(blobCount)
+            for blob in blobs do
+                let wordCount = readInt32()
+                let words = new Array(wordCount)
+                for word in words do
+                    word = readInt32()
+                end
+                blob = words
+            end for
+            part = blobs
         end for
-        part = blobs
-      end for
-      return new EmbeddedData(path, parts)
+        return new EmbeddedData(path, parts)
     end function
