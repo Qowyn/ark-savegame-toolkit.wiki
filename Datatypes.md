@@ -89,4 +89,16 @@ In Version 5 of .ark files there seems to be a rare case of Object Reference wit
       return new ObjectReference(referenceType, referenceValue)
     end function
 
-# Properties
+## Guid
+
+A 16 byte or 128 bit long number, corresponds to the FGuid type from UE4. Objects contain one to know which internal structure follows after the properties.
+
+Pseudocode based on source from the UnrealEngine 4.12
+
+    function readGuid()
+      let a = readInt32()
+      let b = readInt32()
+      let c = readInt32()
+      let d = readInt32()
+      return new Guid(a, b, c, d)
+    end function
