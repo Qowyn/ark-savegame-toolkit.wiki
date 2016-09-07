@@ -12,16 +12,18 @@ Fields
 
 ## Object list
 
+The main profile object will be an instance of the class PrimalPlayerData
+
 Fields
-* Int32 count - always 1
+* Int32 count - number of objects
 * For 1..count
     * Object object
 
 ## Additional Data
 
-Contains a single chunk of data, propertiesOffset is an offset from the beginning of this file into this section.
+Contains multiple chunks of data, propertiesOffset is an offset from the beginning of this file into this section.
 
-Content of this chunk
+Content of each chunk
 * List of properties, terminated by a "None" property
 * Int32 zero - 0
 * Possibly additional data, depending on structGuid
